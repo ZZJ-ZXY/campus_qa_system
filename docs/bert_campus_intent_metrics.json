@@ -1,0 +1,21 @@
+{
+  "model_name": "bert_campus_intent",
+  "base_model": "bert_query_classifier",
+  "training_samples": 336,
+  "validation_samples": 84,
+  "epochs": 4,
+  "max_length": 64,
+  "accuracy": 0.9880952380952381,
+  "precision_macro": 0.9897959183673469,
+  "recall_macro": 0.9861111111111112,
+  "f1_macro": 0.9878031073036155,
+  "confusion_matrix": [
+    [35, 1],
+    [0, 48]
+  ],
+  "label_mapping": {
+    "0": "非专业咨询",
+    "1": "专业咨询"
+  },
+  "note": "Metrics use the project's fictional demonstration dataset and do not represent production performance."
+}

@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+    <title>校园智答</title>
+    <style>
+        :root {
+            --bg: #f2f1ed;
+            --panel: #ffffff;
+            --text: #25313a;
+            --muted: #707b83;
+            --line: #dfe3e2;
+            --primary: #23566b;
+            --primary-dark: #173e50;
+            --primary-soft: #e8f0f1;
+            --success: #327151;
+            --danger: #b91c1c;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family:
+                "Microsoft YaHei",
+                "PingFang SC",
+                "Segoe UI",
+                sans-serif;
+        }
+
+        button,
+        textarea,
+        select {
+            font: inherit;
+        }
+
+        .app {
+            width: min(1160px, calc(100% - 32px));
+            height: calc(100vh - 32px);
+            margin: 16px auto;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--panel);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            border-radius: 12px;
+            box-shadow:
+                0 12px 36px rgba(32, 45, 53, 0.1);
+        }
+
+        .body-layout {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 250px;
+            min-width: 250px;
+            display: flex;
+            flex-direction: column;
+            padding: 16px 12px;
+            border-right: 1px solid var(--line);
+            background: #f7f7f4;
+        }
+
+        .sidebar-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding: 0 5px;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .session-list {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .session-item {
+            width: 100%;
+            padding: 10px;
+            text-align: left;
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .session-item:hover,
+        .session-item.active {
+            border-color: #8fb2bd;
+            background: var(--primary-soft);
+        }
+
+        .session-item-title {
+            overflow: hidden;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 600;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .session-item-meta {
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .session-empty {
+            padding: 16px 8px;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        .chat-main {
+            flex: 1;
+            min-width: 0;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 16px 22px;
+            color: white;
+            background: #173e50;
+            border-bottom: 3px solid #b99b68;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 8px;
+            background: #23566b;
+            font-size: 22px;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 20px;
+            letter-spacing: 0.04em;
+        }
+
+        .brand p {
+            margin: 4px 0 0;
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 12px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .status-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #fbbf24;
+            box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.16);
+        }
+
+        .status-dot.ready {
+            background: #4ade80;
+            box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.17);
+        }
+
+        .toolbar {
+            display: flex;
+            align-items: end;
+            gap: 12px;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--line);
+            background: #fafaf8;
+        }
+
+        .session-summary {
+            align-self: center;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .field label {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .field select {
+            min-width: 180px;
+            padding: 9px 12px;
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--line);
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .field select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-soft);
+        }
+
+        .new-chat {
+            margin-left: auto;
+            padding: 9px 14px;
+            color: var(--primary);
+            background: var(--primary-soft);
+            border: 0;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .messages {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 24px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            animation: appear 0.22s ease;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            flex: 0 0 34px;
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 6px;
+            color: white;
+            background: var(--primary);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .message.user .avatar {
+            background: #23566b;
+        }
+
+        .bubble {
+            max-width: min(76%, 720px);
+            padding: 12px 15px;
+            border-radius: 8px;
+            background: #f7f8f7;
+            border: 1px solid var(--line);
+            line-height: 1.72;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .message.user .bubble {
+            color: white;
+            background: #23566b;
+            border-color: #23566b;
+            border-top-right-radius: 4px;
+        }
+
+        .message.assistant .bubble {
+            border-top-left-radius: 4px;
+        }
+
+        .composer {
+            padding: 14px 20px 18px;
+            border-top: 1px solid var(--line);
+            background: white;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: end;
+            gap: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 52px;
+            max-height: 150px;
+            resize: none;
+            padding: 13px 15px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-soft);
+        }
+
+        .send {
+            flex: 0 0 auto;
+            height: 52px;
+            min-width: 88px;
+            padding: 0 18px;
+            color: white;
+            background: var(--primary);
+            border: 0;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .send:hover {
+            background: var(--primary-dark);
+        }
+
+        .send:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .hint {
+            display: none;
+        }
+
+        .typing {
+            display: inline-flex;
+            gap: 5px;
+            padding: 5px 0;
+        }
+
+        .typing span {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #94a3b8;
+            animation: bounce 0.9s infinite alternate;
+        }
+
+        .typing span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+        }
+
+        @keyframes bounce {
+            to {
+                transform: translateY(-5px);
+            }
+        }
+
+        @media (max-width: 720px) {
+            .app {
+                width: 100%;
+                height: 100vh;
+                margin: 0;
+                border-radius: 0;
+            }
+
+            .toolbar {
+                flex-wrap: wrap;
+            }
+
+            .body-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                max-height: 160px;
+                border-right: 0;
+                border-bottom: 1px solid var(--line);
+            }
+
+            .new-chat {
+                margin-left: 0;
+            }
+
+            .bubble {
+                max-width: calc(100% - 50px);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <header>
+        <div class="brand">
+            <div class="brand-mark">校</div>
+            <div>
+                <h1>校园智答</h1>
+                <p>高校事务咨询与办事指引</p>
+            </div>
+        </div>
+        <div class="status">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">连接中...</span>
+        </div>
+    </header>
+
+    <div class="body-layout">
+        <aside class="sidebar">
+            <div class="sidebar-title">
+                <span>历史会话</span>
+                <span id="sessionTotal">0</span>
+            </div>
+            <div class="session-list" id="sessionList">
+                <div class="session-empty">暂无历史会话</div>
+            </div>
+        </aside>
+
+        <section class="chat-main">
+            <div class="toolbar">
+                <div class="field">
+                    <label for="sourceFilter">业务分类</label>
+                    <select id="sourceFilter">
+                        <option value="">全部业务</option>
+                    </select>
+                </div>
+                <div class="session-summary" id="sessionSummary">
+                    历史记录自动保存
+                </div>
+                <button class="new-chat" id="newChat">新对话</button>
+            </div>
+
+            <main class="messages" id="messages">
+                <div class="message assistant">
+                    <div class="avatar">智</div>
+                    <div class="bubble">
+                        你好，我是校园智答。你可以询问教务、奖助、就业、宿舍和校园卡相关事务。
+                    </div>
+                </div>
+            </main>
+
+            <div class="composer">
+                <div class="input-row">
+                    <textarea
+                        id="queryInput"
+                        placeholder="请输入你的校园事务问题..."
+                    ></textarea>
+                    <button class="send" id="sendButton">发送</button>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+    const messages = document.getElementById("messages");
+    const queryInput = document.getElementById("queryInput");
+    const sendButton = document.getElementById("sendButton");
+    const sourceFilter = document.getElementById("sourceFilter");
+    const newChat = document.getElementById("newChat");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const sessionSummary = document.getElementById(
+        "sessionSummary"
+    );
+    const sessionList = document.getElementById("sessionList");
+    const sessionTotal = document.getElementById(
+        "sessionTotal"
+    );
+
+    let streamInProgress = false;
+    let currentSessionId = null;
+    let currentRound = 0;
+
+    function updateSessionSummary() {
+        sessionSummary.textContent = "历史记录自动保存";
+    }
+
+    async function createSession() {
+        const response = await fetch("/api/create_session", {
+            method: "POST"
+        });
+
+        if (!response.ok) {
+            throw new Error("创建会话失败");
+        }
+
+        const data = await response.json();
+        currentSessionId = data.session_id;
+        currentRound = 0;
+        localStorage.setItem(
+            "campus_qa_session_id",
+            currentSessionId
+        );
+        updateSessionSummary();
+    }
+
+    function renderSessionMessages(messageItems) {
+        messages.innerHTML = "";
+
+        if (messageItems.length === 0) {
+            appendMessage(
+                "assistant",
+                "已开始新对话。请选择业务分类并输入问题。"
+            );
+            return;
+        }
+
+        for (const item of messageItems) {
+            appendMessage(
+                "user",
+                item.question
+            );
+            const bubble = appendMessage(
+                "assistant",
+                item.answer
+            );
+        }
+    }
+
+    async function loadSession(sessionId) {
+        const response = await fetch(
+            `/api/history/${sessionId}`
+        );
+
+        if (!response.ok) {
+            throw new Error("读取会话失败");
+        }
+
+        const data = await response.json();
+        currentSessionId = sessionId;
+        currentRound = data.messages.length;
+        localStorage.setItem(
+            "campus_qa_session_id",
+            currentSessionId
+        );
+        renderSessionMessages(data.messages);
+        updateSessionSummary();
+    }
+
+    async function loadSessions() {
+        try {
+            const response = await fetch("/api/sessions");
+
+            if (!response.ok) {
+                throw new Error("读取会话列表失败");
+            }
+
+            const data = await response.json();
+            sessionList.innerHTML = "";
+            const sessions = [...data.sessions];
+
+            if (
+                currentSessionId
+                && !sessions.some(
+                    (session) =>
+                        session.session_id === currentSessionId
+                )
+            ) {
+                sessions.unshift({
+                    session_id: currentSessionId,
+                    first_question: "新对话",
+                    round_count: currentRound,
+                    last_time: "刚刚"
+                });
+            }
+
+            sessionTotal.textContent = sessions.length;
+
+            if (sessions.length === 0) {
+                sessionList.innerHTML = `
+                    <div class="session-empty">
+                        暂无历史会话
+                    </div>
+                `;
+                return;
+            }
+
+            for (const session of sessions) {
+                const button = document.createElement("button");
+                button.className = "session-item";
+
+                if (
+                    session.session_id === currentSessionId
+                ) {
+                    button.classList.add("active");
+                }
+
+                button.innerHTML = `
+                    <div class="session-item-title"></div>
+                    <div class="session-item-meta"></div>
+                `;
+                button.querySelector(
+                    ".session-item-title"
+                ).textContent =
+                    session.first_question
+                    || `会话 ${session.session_id.slice(0, 8)}`;
+                button.querySelector(
+                    ".session-item-meta"
+                ).textContent =
+                    `${session.round_count}轮｜${session.last_time}`;
+
+                button.addEventListener(
+                    "click",
+                    async () => {
+                        if (streamInProgress) {
+                            return;
+                        }
+
+                        try {
+                            await loadSession(session.session_id);
+                            await loadSessions();
+                        } catch (error) {
+                            console.error(error);
+                            setStatus(false, "会话切换失败");
+                        }
+                    }
+                );
+                sessionList.appendChild(button);
+            }
+        } catch (error) {
+            console.error("会话列表加载失败", error);
+        }
+    }
+
+    async function restoreOrCreateSession() {
+        const savedSessionId = localStorage.getItem(
+            "campus_qa_session_id"
+        );
+
+        if (savedSessionId) {
+            try {
+                await loadSession(savedSessionId);
+                return;
+            } catch (error) {
+                console.warn("恢复会话失败", error);
+            }
+        }
+
+        await createSession();
+    }
+
+    function escapeHtml(text) {
+        return String(text)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+
+    function renderText(text) {
+        return escapeHtml(text)
+            .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+            .replace(/\n/g, "<br>");
+    }
+
+    function appendMessage(role, text) {
+        const wrapper = document.createElement("div");
+        wrapper.className = `message ${role}`;
+
+        const avatar = document.createElement("div");
+        avatar.className = "avatar";
+        avatar.textContent = role === "user" ? "我" : "智";
+
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+
+        if (text !== undefined) {
+            bubble.innerHTML = renderText(text);
+        } else {
+            bubble.innerHTML = `
+                <span class="typing">
+                    <span></span><span></span><span></span>
+                </span>
+            `;
+        }
+
+        wrapper.append(avatar, bubble);
+        messages.appendChild(wrapper);
+        messages.scrollTop = messages.scrollHeight;
+        return bubble;
+    }
+
+    async function loadSources() {
+        try {
+            const response = await fetch("/api/sources");
+            const data = await response.json();
+
+            for (const item of data.sources) {
+                const option = document.createElement("option");
+                option.value = item.code;
+                option.textContent = item.label;
+                sourceFilter.appendChild(option);
+            }
+        } catch (error) {
+            console.error("业务分类加载失败", error);
+        }
+    }
+
+    function setStatus(ready, text) {
+        statusDot.classList.toggle("ready", ready);
+        statusText.textContent = text;
+    }
+
+    function sendQuestion() {
+        const query = queryInput.value.trim();
+
+        if (!query || streamInProgress) {
+            return;
+        }
+
+        const selectedSource = sourceFilter.value || null;
+        const pendingRound = currentRound + 1;
+        appendMessage("user", query);
+        const assistantBubble = appendMessage("assistant");
+
+        queryInput.value = "";
+        queryInput.style.height = "52px";
+        sendButton.disabled = true;
+        streamInProgress = true;
+        setStatus(true, "正在生成...");
+
+        let answerText = "";
+        const protocol = location.protocol === "https:"
+            ? "wss:"
+            : "ws:";
+        const socket = new WebSocket(
+            `${protocol}//${location.host}/api/stream`
+        );
+
+        socket.addEventListener("open", () => {
+            socket.send(JSON.stringify({
+                query,
+                source_filter: selectedSource,
+                session_id: currentSessionId
+            }));
+        });
+
+        socket.addEventListener("message", (event) => {
+            const data = JSON.parse(event.data);
+
+            if (data.type === "start") {
+                return;
+            }
+
+            if (data.type === "token") {
+                answerText += data.content || "";
+                assistantBubble.innerHTML = renderText(answerText);
+                messages.scrollTop = messages.scrollHeight;
+                return;
+            }
+
+            if (data.type === "done") {
+                answerText = data.answer || answerText;
+                assistantBubble.innerHTML = renderText(answerText);
+                currentRound = pendingRound;
+                updateSessionSummary();
+                setStatus(true, "就绪");
+                loadSessions();
+                return;
+            }
+
+            if (data.type === "error") {
+                assistantBubble.innerHTML = renderText(
+                    `发生错误：${data.message || "未知错误"}`
+                );
+                setStatus(false, "处理失败");
+            }
+        });
+
+        socket.addEventListener("error", () => {
+            assistantBubble.innerHTML = renderText(
+                "连接失败，请检查后端服务是否正在运行。"
+            );
+            setStatus(false, "连接失败");
+        });
+
+        socket.addEventListener("close", () => {
+            streamInProgress = false;
+            sendButton.disabled = false;
+            messages.scrollTop = messages.scrollHeight;
+        });
+    }
+
+    sendButton.addEventListener("click", sendQuestion);
+
+    queryInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            sendQuestion();
+        }
+    });
+
+    queryInput.addEventListener("input", () => {
+        queryInput.style.height = "52px";
+        queryInput.style.height = `${Math.min(
+            queryInput.scrollHeight,
+            150
+        )}px`;
+    });
+
+    newChat.addEventListener("click", async () => {
+        if (streamInProgress) {
+            return;
+        }
+
+        try {
+            await createSession();
+        } catch (error) {
+            console.error(error);
+            setStatus(false, "创建会话失败");
+            return;
+        }
+
+        messages.innerHTML = "";
+        currentRound = 0;
+        updateSessionSummary();
+        appendMessage(
+            "assistant",
+            "已开始新对话。请选择业务分类并输入问题。"
+        );
+        loadSessions();
+        queryInput.focus();
+    });
+
+    async function initializePage() {
+        await loadSources();
+
+        try {
+            await restoreOrCreateSession();
+            await loadSessions();
+            setStatus(true, "就绪");
+        } catch (error) {
+            console.error(error);
+            setStatus(false, "会话初始化失败");
+        }
+    }
+
+    initializePage();
+</script>
+</body>
+</html>
